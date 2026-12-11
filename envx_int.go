@@ -10,7 +10,7 @@ import (
 func GetInt(key string) (int, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := strconv.Atoi(aux)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetIntOr(key string, defaultValue int) (int, error) {
 func MustGetInt(key string) int {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := strconv.Atoi(aux)
 	if err != nil {

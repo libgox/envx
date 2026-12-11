@@ -10,7 +10,7 @@ import (
 func GetUint8(key string) (uint8, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := strconv.ParseUint(aux, 10, 8)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetUint8Or(key string, defaultValue uint8) (uint8, error) {
 func MustGetUint8(key string) uint8 {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := strconv.ParseUint(aux, 10, 8)
 	if err != nil {

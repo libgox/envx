@@ -10,7 +10,7 @@ import (
 func GetInt16(key string) (int16, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := strconv.ParseInt(aux, 10, 16)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetInt16Or(key string, defaultValue int16) (int16, error) {
 func MustGetInt16(key string) int16 {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := strconv.ParseInt(aux, 10, 16)
 	if err != nil {

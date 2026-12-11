@@ -14,7 +14,7 @@ func GetStrOr(key string, defaultValue string) string {
 func MustGet(key string) string {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	return aux
 }

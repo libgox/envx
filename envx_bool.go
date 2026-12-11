@@ -10,7 +10,7 @@ import (
 func GetBool(key string) (bool, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return false, NewMissingEnvVarError(key)
+		return false, NewNotSetError(key)
 	}
 	return parseBool(key, aux)
 }
@@ -29,7 +29,7 @@ func GetBoolOr(key string, defaultValue bool) (bool, error) {
 func MustGetBool(key string) bool {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := parseBool(key, aux)
 	if err != nil {

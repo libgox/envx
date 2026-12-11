@@ -10,7 +10,7 @@ import (
 func GetDuration(key string) (time.Duration, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := time.ParseDuration(aux)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetDurationOr(key string, defaultValue time.Duration) (time.Duration, error
 func MustGetDuration(key string) time.Duration {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := time.ParseDuration(aux)
 	if err != nil {

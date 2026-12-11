@@ -11,7 +11,7 @@ import (
 func GetJson(key string, out any) error {
 	value := os.Getenv(key)
 	if value == "" {
-		return NewMissingEnvVarError(key)
+		return NewNotSetError(key)
 	}
 	if err := json.Unmarshal([]byte(value), out); err != nil {
 		return fmt.Errorf("invalid JSON format for %s: %s", key, value)

@@ -10,7 +10,7 @@ import (
 func GetUint16(key string) (uint16, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := strconv.ParseUint(aux, 10, 16)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetUint16Or(key string, defaultValue uint16) (uint16, error) {
 func MustGetUint16(key string) uint16 {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := strconv.ParseUint(aux, 10, 16)
 	if err != nil {
