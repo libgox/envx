@@ -1,61 +1,29 @@
 package envx
 
-import (
-	"fmt"
-	"os"
-	"strconv"
-)
+import "strconv"
 
-// GetInt64 returns the int64 value of the environment variable or an error if not set or invalid.
-func GetInt64(key string) (int64, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return 0, NewNotSetError(key)
-	}
-	res, err := strconv.ParseInt(aux, 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("invalid int64 value for %s: %s", key, aux)
-	}
-	return res, nil
+func parseInt64(s string) (int64, error) {
+	return strconv.ParseInt(s, 10, 64)
 }
 
-// GetInt64Or returns the int64 value of the environment variable or the default if not set.
+// GetInt64 returns the int64 value of the environment variable, or an error if not set or invalid.
+func GetInt64(key string) (int64, error) {
+	return getParsed(key, "int64", parseInt64)
+}
+
+// GetInt64Or returns the int64 value of the environment variable, or defaultValue if not set.
 // If the variable is set but cannot be parsed as an int64, it returns an error.
 func GetInt64Or(key string, defaultValue int64) (int64, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue, nil
-	}
-	res, err := strconv.ParseInt(aux, 10, 64)
-	if err != nil {
-		return defaultValue, fmt.Errorf("invalid int64 value for %s: %s", key, aux)
-	}
-	return res, nil
+	return getParsedOr(key, "int64", defaultValue, parseInt64)
 }
 
-// MustGetInt64 returns the int64 value of an environment variable, panicking if it's missing.
+// MustGetInt64 returns the int64 value of the environment variable, panicking if not set or invalid.
 func MustGetInt64(key string) int64 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		panic(NewNotSetError(key))
-	}
-	res, err := strconv.ParseInt(aux, 10, 64)
-	if err != nil {
-		panic(fmt.Sprintf("invalid int64 value for %s: %s", key, aux))
-	}
-	return res
+	return mustGetParsed(key, "int64", parseInt64)
 }
 
-// MustGetInt64Or returns the int64 value of an environment variable or a default if it's missing.
-// It panics if the variable is set but has an invalid int64 format.
+// MustGetInt64Or returns the int64 value of the environment variable, or defaultValue if not set.
+// It panics if the variable is set but cannot be parsed as an int64.
 func MustGetInt64Or(key string, defaultValue int64) int64 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue
-	}
-	res, err := strconv.ParseInt(aux, 10, 64)
-	if err != nil {
-		panic(fmt.Sprintf("invalid int64 value for %s: %s", key, aux))
-	}
-	return res
+	return mustGetParsedOr(key, "int64", defaultValue, parseInt64)
 }

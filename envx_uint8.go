@@ -1,61 +1,30 @@
 package envx
 
-import (
-	"fmt"
-	"os"
-	"strconv"
-)
+import "strconv"
 
-// GetUint8 returns the uint8 value of the environment variable or an error if not set or invalid.
+func parseUint8(s string) (uint8, error) {
+	v, err := strconv.ParseUint(s, 10, 8)
+	return uint8(v), err
+}
+
+// GetUint8 returns the uint8 value of the environment variable, or an error if not set or invalid.
 func GetUint8(key string) (uint8, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return 0, NewNotSetError(key)
-	}
-	res, err := strconv.ParseUint(aux, 10, 8)
-	if err != nil {
-		return 0, fmt.Errorf("invalid uint8 value for %s: %s", key, aux)
-	}
-	return uint8(res), nil
+	return getParsed(key, "uint8", parseUint8)
 }
 
-// GetUint8Or returns the uint8 value of the environment variable or the default if not set.
-// If the variable is set but cannot be parsed as an uint8, it returns an error.
+// GetUint8Or returns the uint8 value of the environment variable, or defaultValue if not set.
+// If the variable is set but cannot be parsed as a uint8, it returns an error.
 func GetUint8Or(key string, defaultValue uint8) (uint8, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue, nil
-	}
-	res, err := strconv.ParseUint(aux, 10, 8)
-	if err != nil {
-		return defaultValue, fmt.Errorf("invalid uint8 value for %s: %s", key, aux)
-	}
-	return uint8(res), nil
+	return getParsedOr(key, "uint8", defaultValue, parseUint8)
 }
 
-// MustGetUint8 returns the uint8 value of an environment variable, panicking if it's missing.
+// MustGetUint8 returns the uint8 value of the environment variable, panicking if not set or invalid.
 func MustGetUint8(key string) uint8 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		panic(NewNotSetError(key))
-	}
-	res, err := strconv.ParseUint(aux, 10, 8)
-	if err != nil {
-		panic(fmt.Sprintf("invalid uint8 value for %s: %s", key, aux))
-	}
-	return uint8(res)
+	return mustGetParsed(key, "uint8", parseUint8)
 }
 
-// MustGetUint8Or returns the uint8 value of an environment variable or a default if it's missing.
-// It panics if the variable is set but has an invalid uint8 format.
+// MustGetUint8Or returns the uint8 value of the environment variable, or defaultValue if not set.
+// It panics if the variable is set but cannot be parsed as a uint8.
 func MustGetUint8Or(key string, defaultValue uint8) uint8 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue
-	}
-	res, err := strconv.ParseUint(aux, 10, 8)
-	if err != nil {
-		panic(fmt.Sprintf("invalid uint8 value for %s: %s", key, aux))
-	}
-	return uint8(res)
+	return mustGetParsedOr(key, "uint8", defaultValue, parseUint8)
 }

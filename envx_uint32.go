@@ -1,61 +1,30 @@
 package envx
 
-import (
-	"fmt"
-	"os"
-	"strconv"
-)
+import "strconv"
 
-// GetUint32 returns the uint32 value of the environment variable or an error if not set or invalid.
+func parseUint32(s string) (uint32, error) {
+	v, err := strconv.ParseUint(s, 10, 32)
+	return uint32(v), err
+}
+
+// GetUint32 returns the uint32 value of the environment variable, or an error if not set or invalid.
 func GetUint32(key string) (uint32, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return 0, NewNotSetError(key)
-	}
-	res, err := strconv.ParseUint(aux, 10, 32)
-	if err != nil {
-		return 0, fmt.Errorf("invalid uint32 value for %s: %s", key, aux)
-	}
-	return uint32(res), nil
+	return getParsed(key, "uint32", parseUint32)
 }
 
-// GetUint32Or returns the uint32 value of the environment variable or the default if not set.
-// If the variable is set but cannot be parsed as an uint32, it returns an error.
+// GetUint32Or returns the uint32 value of the environment variable, or defaultValue if not set.
+// If the variable is set but cannot be parsed as a uint32, it returns an error.
 func GetUint32Or(key string, defaultValue uint32) (uint32, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue, nil
-	}
-	res, err := strconv.ParseUint(aux, 10, 32)
-	if err != nil {
-		return defaultValue, fmt.Errorf("invalid uint32 value for %s: %s", key, aux)
-	}
-	return uint32(res), nil
+	return getParsedOr(key, "uint32", defaultValue, parseUint32)
 }
 
-// MustGetUint32 returns the uint32 value of an environment variable, panicking if it's missing.
+// MustGetUint32 returns the uint32 value of the environment variable, panicking if not set or invalid.
 func MustGetUint32(key string) uint32 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		panic(NewNotSetError(key))
-	}
-	res, err := strconv.ParseUint(aux, 10, 32)
-	if err != nil {
-		panic(fmt.Sprintf("invalid uint32 value for %s: %s", key, aux))
-	}
-	return uint32(res)
+	return mustGetParsed(key, "uint32", parseUint32)
 }
 
-// MustGetUint32Or returns the uint32 value of an environment variable or a default if it's missing.
-// It panics if the variable is set but has an invalid uint32 format.
+// MustGetUint32Or returns the uint32 value of the environment variable, or defaultValue if not set.
+// It panics if the variable is set but cannot be parsed as a uint32.
 func MustGetUint32Or(key string, defaultValue uint32) uint32 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue
-	}
-	res, err := strconv.ParseUint(aux, 10, 32)
-	if err != nil {
-		panic(fmt.Sprintf("invalid uint32 value for %s: %s", key, aux))
-	}
-	return uint32(res)
+	return mustGetParsedOr(key, "uint32", defaultValue, parseUint32)
 }

@@ -1,61 +1,30 @@
 package envx
 
-import (
-	"fmt"
-	"os"
-	"strconv"
-)
+import "strconv"
 
-// GetUint16 returns the uint16 value of the environment variable or an error if not set or invalid.
+func parseUint16(s string) (uint16, error) {
+	v, err := strconv.ParseUint(s, 10, 16)
+	return uint16(v), err
+}
+
+// GetUint16 returns the uint16 value of the environment variable, or an error if not set or invalid.
 func GetUint16(key string) (uint16, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return 0, NewNotSetError(key)
-	}
-	res, err := strconv.ParseUint(aux, 10, 16)
-	if err != nil {
-		return 0, fmt.Errorf("invalid uint16 value for %s: %s", key, aux)
-	}
-	return uint16(res), nil
+	return getParsed(key, "uint16", parseUint16)
 }
 
-// GetUint16Or returns the uint16 value of the environment variable or the default if not set.
-// If the variable is set but cannot be parsed as an uint16, it returns an error.
+// GetUint16Or returns the uint16 value of the environment variable, or defaultValue if not set.
+// If the variable is set but cannot be parsed as a uint16, it returns an error.
 func GetUint16Or(key string, defaultValue uint16) (uint16, error) {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue, nil
-	}
-	res, err := strconv.ParseUint(aux, 10, 16)
-	if err != nil {
-		return defaultValue, fmt.Errorf("invalid uint16 value for %s: %s", key, aux)
-	}
-	return uint16(res), nil
+	return getParsedOr(key, "uint16", defaultValue, parseUint16)
 }
 
-// MustGetUint16 returns the uint16 value of an environment variable, panicking if it's missing.
+// MustGetUint16 returns the uint16 value of the environment variable, panicking if not set or invalid.
 func MustGetUint16(key string) uint16 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		panic(NewNotSetError(key))
-	}
-	res, err := strconv.ParseUint(aux, 10, 16)
-	if err != nil {
-		panic(fmt.Sprintf("invalid uint16 value for %s: %s", key, aux))
-	}
-	return uint16(res)
+	return mustGetParsed(key, "uint16", parseUint16)
 }
 
-// MustGetUint16Or returns the uint16 value of an environment variable or a default if it's missing.
-// It panics if the variable is set but has an invalid uint16 format.
+// MustGetUint16Or returns the uint16 value of the environment variable, or defaultValue if not set.
+// It panics if the variable is set but cannot be parsed as a uint16.
 func MustGetUint16Or(key string, defaultValue uint16) uint16 {
-	aux := os.Getenv(key)
-	if aux == "" {
-		return defaultValue
-	}
-	res, err := strconv.ParseUint(aux, 10, 16)
-	if err != nil {
-		panic(fmt.Sprintf("invalid uint16 value for %s: %s", key, aux))
-	}
-	return uint16(res)
+	return mustGetParsedOr(key, "uint16", defaultValue, parseUint16)
 }
