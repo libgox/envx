@@ -10,7 +10,7 @@ import (
 func GetInt32(key string) (int32, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := strconv.ParseInt(aux, 10, 32)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetInt32Or(key string, defaultValue int32) (int32, error) {
 func MustGetInt32(key string) int32 {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := strconv.ParseInt(aux, 10, 32)
 	if err != nil {

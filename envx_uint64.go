@@ -10,7 +10,7 @@ import (
 func GetUint64(key string) (uint64, error) {
 	aux := os.Getenv(key)
 	if aux == "" {
-		return 0, NewMissingEnvVarError(key)
+		return 0, NewNotSetError(key)
 	}
 	res, err := strconv.ParseUint(aux, 10, 64)
 	if err != nil {
@@ -37,7 +37,7 @@ func GetUint64Or(key string, defaultValue uint64) (uint64, error) {
 func MustGetUint64(key string) uint64 {
 	aux := os.Getenv(key)
 	if aux == "" {
-		panic(NewMissingEnvVarError(key))
+		panic(NewNotSetError(key))
 	}
 	res, err := strconv.ParseUint(aux, 10, 64)
 	if err != nil {

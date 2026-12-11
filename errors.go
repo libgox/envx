@@ -1,16 +1,27 @@
 package envx
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+)
 
-// NoSuchEnvError is returned when a required environment variable is missing.
-type NoSuchEnvError struct {
+// ErrNotSet indicates that an environment variable is not set.
+var ErrNotSet = errors.New("environment variable not set")
+
+// NotSetError is returned when an environment variable is not set.
+type NotSetError struct {
 	Key string
 }
 
-func (e *NoSuchEnvError) Error() string {
-	return fmt.Sprintf("no such environment variable: %s", e.Key)
+func (e *NotSetError) Error() string {
+	return fmt.Sprintf("environment variable not set: %s", e.Key)
 }
 
-func NewMissingEnvVarError(key string) error {
-	return &NoSuchEnvError{Key: key}
+func (e *NotSetError) Unwrap() error {
+	return ErrNotSet
+}
+
+// NewNotSetError creates a new *NotSetError for the given key.
+func NewNotSetError(key string) error {
+	return &NotSetError{Key: key}
 }
